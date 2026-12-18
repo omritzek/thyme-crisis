@@ -1,23 +1,29 @@
 // Round key holder held together by a steel M2 bolt and hex nut.
 //
-// Plate A carries a hollow sleeve the keys turn on, a hex pocket that traps
-// the nut, and a loop for the car key ring. Plate B has a counterbore that
-// hides the bolt head. The steel bolt runs through the sleeve and takes the
-// bending load, so the plastic only has to locate the keys.
+// Plate A has a hex pocket that traps the nut and a loop for the car key
+// ring. Plate B has a counterbore that hides the bolt head. By default there
+// is no plastic rod: the keys sit directly on the 2 mm steel bolt, which fits
+// through any key hole, and the plates clamp the stack. Printed spacer
+// washers fill whatever height your keys don't, so the bolt always ends flush.
+// Set rod_d above 0 to bring back a plastic sleeve around the bolt instead.
 //
-// Assembly: drop the nut into plate A's hex pocket, slide the keys onto the
-// sleeve, lay plate B on top, then pass the bolt through plate B and tighten
-// it into the nut with a hex key or screwdriver.
+// Assembly: drop the nut into plate A's hex pocket, pass the bolt through
+// plate B, then thread on keys and enough spacers to fill the gap, lay the
+// stack on plate A and tighten the bolt into the nut with a hex key.
 //
 // All dimensions in millimetres. Open in OpenSCAD, pick `part`, F6, export STL.
 
 /* [What to render] */
-part = "print"; // ["print", "assembled", "plate_a", "plate_b"]
+part = "print"; // ["print", "assembled", "plate_a", "plate_b", "spacers"]
 
 /* [Main dimensions] */
 plate_r    = 13;    // plate radius
-rod_len    = 15;    // clear space between the plates (key stack height)
-rod_d      = 5;     // sleeve outer diameter - must pass through your key holes
+rod_len    = 15;    // clear space between the plates (keys plus spacers)
+rod_d      = 0;     // plastic sleeve diameter; 0 = none, keys sit on the bolt
+
+/* [Spacers] */
+spacer_t   = [1, 1, 2, 2, 4];  // fill any gap from 0 to 10 mm in 1 mm steps
+spacer_d   = 6;                // spacer outer diameter
 
 /* [Hardware] */
 bolt_len   = 21;    // bolt length measured under the head
@@ -30,7 +36,7 @@ nut_play   = 0.3;   // extra width so the nut drops in
 
 /* [Plates] */
 plate_b_t  = 3.5;   // thickness of the head-side plate
-floor_a    = 1.5;   // plastic between the nut pocket and the sleeve
+floor_a    = 1.5;   // plastic between the nut pocket and the inner face
 
 /* [Keyring loop] */
 loop_hole_d = 5;    // hole for the car key ring
@@ -69,8 +75,8 @@ module plate_a() {
                 translate([plate_r - loop_r - 1, 0, 0]) cylinder(r = loop_r, h = plate_a_t);
                 translate([loop_x, 0, 0])               cylinder(r = loop_r, h = plate_a_t);
             }
-            // sleeve, with a fillet at the root
-            translate([0, 0, plate_a_t - eps]) {
+            // optional sleeve, with a fillet at the root
+            if (rod_d > 0) translate([0, 0, plate_a_t - eps]) {
                 cylinder(d1 = rod_d + 2, d2 = rod_d, h = 1);
                 cylinder(d = rod_d, h = rod_len + eps);
             }
@@ -94,8 +100,21 @@ module plate_b() {
     }
 }
 
+module spacer(t) {
+    difference() {
+        cylinder(d = spacer_d, h = t, $fn = 48);
+        translate([0, 0, -eps]) cylinder(d = bolt_hole, h = t + 2 * eps, $fn = 32);
+    }
+}
+
+module spacer_set() {
+    for (i = [0 : len(spacer_t) - 1])
+        translate([i * (spacer_d + 3), 0, 0]) spacer(spacer_t[i]);
+}
+
 if (part == "plate_a") plate_a();
 else if (part == "plate_b") translate([0, 0, plate_b_t]) rotate([180, 0, 0]) plate_b();
+else if (part == "spacers") spacer_set();
 else if (part == "assembled") {
     color("SteelBlue") plate_a();
     color("Orange") translate([0, 0, plate_a_t + rod_len]) plate_b();
@@ -109,6 +128,7 @@ else if (part == "assembled") {
 else { // print layout: both plates flat with their outer faces on the bed
     plate_a();
     translate([-(2 * plate_r + 6), 0, plate_b_t]) rotate([180, 0, 0]) plate_b();
+    if (rod_d == 0) translate([-(2 * plate_r + 6), -(plate_r + spacer_d / 2 + 4), 0]) spacer_set();
 }
 
 echo(str("Plate A thickness: ", plate_a_t, " mm, nut pocket depth: ", nut_pocket_h, " mm"));
