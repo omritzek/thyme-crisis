@@ -16,15 +16,15 @@ fit_play   = 0.4;   // extra gap so it slides on; lower for a tighter grip
 
 /* [Clip] */
 wall       = 3;     // thickness of the clip
-width      = 14;    // width along the panel edge
+width      = 28;    // width along the panel edge
 back_len   = 15;    // how far the back leg reaches down behind the panel
 front_len  = 26;    // how far the front reaches down, cradle included
 
 /* [Cradle] */
-cradle_h   = 11;    // height of the cradle block
-cradle_d   = 13;    // how far the cradle stands out from the clip
-groove_w   = 6;     // width of the groove the strap drops into
-groove_d   = 4;     // depth of the groove below the lip
+cradle_h   = 17;    // height of the cradle block
+cradle_d   = 9;     // how far the cradle stands out from the clip
+groove_w   = 3.5;   // width of the groove the strap drops into
+groove_d   = 12;    // depth of the groove below the lip
 
 /* [Rounding] */
 round_r    = 1.4;   // outside corners of the side profile (must stay under wall / 2)
